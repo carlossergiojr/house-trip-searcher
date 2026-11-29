@@ -53,12 +53,21 @@ jobs:
           args: --exit-node=${{ secrets.TS_EXIT_NODE }}
 
       # Não imprime o IP (o log é público): só confere que não é mais o do GitHub.
+      # Logo após conectar, o caminho até o tablet ainda está sendo montado (às vezes o
+      # tablet está em repouso e demora a responder): até o DNS falha nesses segundos.
+      # Por isso tenta por até ~3 minutos antes de desistir.
       - name: Conferir saída pela casa
         run: |
-          provedor=$(curl -sS --max-time 20 https://ipinfo.io/org) || {
+          for tentativa in $(seq 1 12); do
+            provedor=$(curl -sS --max-time 15 https://ipinfo.io/org) && break
+            provedor=""
+            echo "Tentativa $tentativa: o tablet ainda não respondeu, esperando..."
+            sleep 10
+          done
+          if [ -z "$provedor" ]; then
             echo "Sem internet pelo tablet: ele está ligado, no Wi-Fi e com o Tailscale ativo?"
             exit 1
-          }
+          fi
           case "$provedor" in
             *Microsoft*|*Azure*|*GitHub*)
               echo "A internet ainda sai pelo GitHub, não pelo tablet."
