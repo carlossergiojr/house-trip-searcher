@@ -56,14 +56,16 @@ O workflow [`.github/workflows/radar-imoveis.yml`](.github/workflows/radar-imove
 
 OLX e VivaReal bloqueiam os IPs do GitHub (403). Por isso a internet do workflow sai por um tablet Android de casa, via [Tailscale](https://tailscale.com) (grátis).
 
-Roda de hora em hora das 6h às 22h (06:07, 07:07... 22:07, horário de Feira de Santana). O GitHub pode atrasar execuções agendadas em alguns minutos, e às vezes pula uma.
+Roda de hora em hora das 6h às 22h (06:07, 07:07... 22:07, horário de Feira de Santana). Quem dispara é o [cron-job.org](https://cron-job.org) (grátis), porque o agendamento do próprio GitHub pula a maioria das rodadas. O `schedule` do workflow fica como reserva.
 
 ### Tablet (uma vez)
 
 1. Crie uma conta no Tailscale e ative a verificação em duas etapas.
 2. No tablet, instale o app Tailscale, entre na conta e ligue **Run as exit node**.
-3. Tire o Tailscale da economia de bateria do Android, para ele não ser fechado em segundo plano.
-4. No painel do Tailscale, em **Machines**, aprove o tablet como exit node (menu `...` → **Edit route settings** → **Use as exit node**).
+3. Tire o Tailscale da economia de bateria do Android (bateria **Sem restrições**), para ele não ser fechado em segundo plano.
+4. Em **Configurações → Rede → VPN**, abra a engrenagem do Tailscale e ligue **VPN sempre ativa**.
+5. Deixe o tablet no carregador e com o Wi-Fi ligado durante o repouso.
+6. No painel do Tailscale, em **Machines**, aprove o tablet como exit node (menu `...` → **Edit route settings** → **Use as exit node**).
 
 ### Regra de acesso
 
@@ -93,6 +95,22 @@ Na aba **Actions**, abra "Radar de imóveis" e clique em **Run workflow**. O pas
 - **Log:** na própria execução, na aba Actions. O IP de casa nunca é impresso, porque o log é público.
 - **Anúncios já vistos e contagem do dia:** `dados/imoveis.json`, salvo no repositório por um commit automático a cada rodada. Faça `git pull` antes de mexer no projeto.
 - **Tablet desligado ou fora de casa:** a rodada falha e o GitHub manda e-mail. O aviso no grupo não sai, porque sem o tablet o workflow fica sem internet.
+
+- **Aviso "Network map response timeout" no app do tablet:** o tablet perdeu contato com o servidor do Tailscale. Cada rodada do GitHub entra como um aparelho novo, e o tablet só aceita a conexão depois de saber dele pelo servidor. Enquanto o aviso estiver lá, as rodadas falham no "Conferir saída pela casa". Desligue e ligue o Tailscale no tablet e revise os passos 3 a 5 acima.
+
+### Disparo pelo cron-job.org (uma vez)
+
+1. No GitHub, crie um token em **Settings → Developer settings → Fine-grained tokens**: só o repositório `house-trip-searcher`, permissão **Actions: Read and write** e nada mais. Copie o token.
+2. No [cron-job.org](https://cron-job.org), crie uma conta e um cronjob:
+   - URL: `https://api.github.com/repos/carlossergiojr/house-trip-searcher/actions/workflows/radar-imoveis.yml/dispatches`
+   - Agenda: personalizada, minuto `7`, horas `6-22`, fuso `America/Bahia`.
+   - Em **Advanced**: método `POST`, corpo `{"ref":"main"}` e os headers:
+     - `Authorization: Bearer <token>`
+     - `Accept: application/vnd.github+json`
+     - `X-GitHub-Api-Version: 2022-11-28`
+3. Clique em **Test run**. A resposta certa é `204`, e uma rodada nova aparece na aba Actions.
+
+O token vence na data escolhida ao criar. Quando vencer, o cron-job.org mostra erro `401`: gere outro e troque no header.
 
 ## Rodar de hora em hora no PC (cron)
 
