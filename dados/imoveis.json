@@ -15,6 +15,7 @@
   "olx:1557702070",
   "olx:1558131820",
   "olx:1558794341",
+  "olx:1559149627",
   "vivareal:2780184515",
   "vivareal:2876544390",
   "vivareal:2893481943",
@@ -48,20 +49,20 @@
  ],
  "dia": {
   "data": "2026-12-07",
-  "rodadas": 15,
+  "rodadas": 16,
   "primeira": "00:00",
-  "novos": 1,
+  "novos": 2,
   "sites": {
    "olx": {
-    "ok": 15,
+    "ok": 16,
     "falhas": 0
    },
    "vivareal": {
-    "ok": 15,
+    "ok": 16,
     "falhas": 0
    }
   },
   "resumo_enviado": false,
-  "ultima": "13:04"
+  "ultima": "14:04"
  }
 }
