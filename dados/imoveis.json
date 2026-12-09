@@ -18,6 +18,7 @@
   "olx:1558794341",
   "olx:1559149627",
   "olx:1559264121",
+  "olx:1559732401",
   "vivareal:2780184515",
   "vivareal:2876544390",
   "vivareal:2893481943",
@@ -39,7 +40,8 @@
   "vivareal:2924747997",
   "vivareal:2925283952",
   "vivareal:2926092418",
-  "vivareal:2926160608"
+  "vivareal:2926160608",
+  "vivareal:2926523154"
  ],
  "falhas": {
   "olx": 0,
@@ -51,20 +53,20 @@
  ],
  "dia": {
   "data": "2026-12-09",
-  "rodadas": 16,
+  "rodadas": 17,
   "primeira": "00:01",
-  "novos": 0,
+  "novos": 2,
   "sites": {
    "olx": {
-    "ok": 16,
+    "ok": 17,
     "falhas": 0
    },
    "vivareal": {
-    "ok": 16,
+    "ok": 17,
     "falhas": 0
    }
   },
   "resumo_enviado": false,
-  "ultima": "14:01"
+  "ultima": "15:09"
  }
 }
