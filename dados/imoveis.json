@@ -2,6 +2,7 @@
  "vistos": [
   "olx:1184207236",
   "olx:1442398279",
+  "olx:1467530447",
   "olx:1516628980",
   "olx:1522752598",
   "olx:1523571008",
@@ -55,20 +56,20 @@
  ],
  "dia": {
   "data": "2026-12-10",
-  "rodadas": 16,
+  "rodadas": 17,
   "primeira": "00:01",
-  "novos": 1,
+  "novos": 2,
   "sites": {
    "olx": {
-    "ok": 16,
+    "ok": 17,
     "falhas": 0
    },
    "vivareal": {
-    "ok": 16,
+    "ok": 17,
     "falhas": 0
    }
   },
   "resumo_enviado": false,
-  "ultima": "14:00"
+  "ultima": "15:00"
  }
 }
