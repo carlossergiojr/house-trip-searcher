@@ -54,7 +54,7 @@ uv run radar imoveis --todos            # reenvia todos os anúncios atuais
 
 O workflow [`.github/workflows/radar-imoveis.yml`](.github/workflows/radar-imoveis.yml) roda a busca sem precisar do PC ligado.
 
-OLX e VivaReal bloqueiam os IPs do GitHub (403). Por isso a internet do workflow sai por um tablet Android de casa, via [Tailscale](https://tailscale.com) (grátis).
+OLX e VivaReal bloqueiam os IPs do GitHub (403). Por isso a internet do workflow sai por um aparelho Android de casa (o tablet e, se ele não responder, o celular), via [Tailscale](https://tailscale.com) (grátis).
 
 Roda de hora em hora das 6h às 22h (06:07, 07:07... 22:07, horário de Feira de Santana). Quem dispara é o [cron-job.org](https://cron-job.org) (grátis), porque o agendamento do próprio GitHub pula a maioria das rodadas. O `schedule` do workflow fica como reserva.
 
@@ -66,6 +66,10 @@ Roda de hora em hora das 6h às 22h (06:07, 07:07... 22:07, horário de Feira de
 4. Em **Configurações → Rede → VPN**, abra a engrenagem do Tailscale e ligue **VPN sempre ativa**.
 5. Deixe o tablet no carregador e com o Wi-Fi ligado durante o repouso.
 6. No painel do Tailscale, em **Machines**, aprove o tablet como exit node (menu `...` → **Edit route settings** → **Use as exit node**).
+
+### Celular como reserva (opcional)
+
+Repita os passos 2 a 6 no celular, na mesma conta do Tailscale. Depois crie o secret `TS_EXIT_NODE_2` (tabela abaixo) com o IP do celular. Em cada rodada o workflow testa o tablet primeiro e, se ele não responder em ~2 minutos, usa o celular. Sem esse secret, só o tablet é testado.
 
 ### Regra de acesso
 
@@ -87,16 +91,17 @@ Em **Settings → Secrets and variables → Actions**:
 | `TS_OAUTH_CLIENT_ID` | Client ID do passo anterior |
 | `TS_AUDIENCE` | Audience do passo anterior |
 | `TS_EXIT_NODE` | IP do tablet no Tailscale (100.x.y.z, aparece no app) |
+| `TS_EXIT_NODE_2` | IP do celular no Tailscale (opcional, reserva) |
 
 ### Testar
 
-Na aba **Actions**, abra "Radar de imóveis" e clique em **Run workflow**. O passo "Conferir saída pela casa" falha se a internet não estiver saindo pelo tablet; nesse caso a busca nem roda.
+Na aba **Actions**, abra "Radar de imóveis" e clique em **Run workflow**. O passo "Escolher saída pela casa" falha se a internet não estiver saindo pelo tablet nem pelo celular; nesse caso a busca nem roda.
 
 - **Log:** na própria execução, na aba Actions. O IP de casa nunca é impresso, porque o log é público.
 - **Anúncios já vistos e contagem do dia:** `dados/imoveis.json`, salvo no repositório por um commit automático a cada rodada. Faça `git pull` antes de mexer no projeto.
-- **Tablet desligado ou fora de casa:** a rodada falha e o GitHub manda e-mail. O aviso no grupo não sai, porque sem o tablet o workflow fica sem internet.
+- **Tablet e celular desligados ou fora de casa:** a rodada falha e o GitHub manda e-mail. O aviso no grupo não sai, porque sem o tablet o workflow fica sem internet.
 
-- **Aviso "Network map response timeout" no app do tablet:** o tablet perdeu contato com o servidor do Tailscale. Cada rodada do GitHub entra como um aparelho novo, e o tablet só aceita a conexão depois de saber dele pelo servidor. Enquanto o aviso estiver lá, as rodadas falham no "Conferir saída pela casa". Desligue e ligue o Tailscale no tablet e revise os passos 3 a 5 acima.
+- **Aviso "Network map response timeout" no app do tablet:** o tablet perdeu contato com o servidor do Tailscale. Cada rodada do GitHub entra como um aparelho novo, e o tablet só aceita a conexão depois de saber dele pelo servidor. Enquanto o aviso estiver lá, as rodadas falham no "Escolher saída pela casa" (a não ser que o celular responda). Desligue e ligue o Tailscale no tablet e revise os passos 3 a 5 acima.
 
 ### Disparo pelo cron-job.org (uma vez)
 
