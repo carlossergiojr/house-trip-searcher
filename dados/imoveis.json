@@ -66,21 +66,21 @@
   "vivareal"
  ],
  "dia": {
-  "data": "2026-12-20",
-  "rodadas": 15,
-  "primeira": "09:02",
-  "novos": 1,
+  "data": "2026-12-21",
+  "rodadas": 1,
+  "primeira": "00:00",
+  "novos": 0,
   "sites": {
    "olx": {
-    "ok": 15,
+    "ok": 1,
     "falhas": 0
    },
    "vivareal": {
-    "ok": 15,
+    "ok": 1,
     "falhas": 0
    }
   },
-  "resumo_enviado": true,
-  "ultima": "23:01"
+  "resumo_enviado": false,
+  "ultima": "00:00"
  }
 }
