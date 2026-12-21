@@ -67,20 +67,20 @@
  ],
  "dia": {
   "data": "2026-12-21",
-  "rodadas": 3,
+  "rodadas": 4,
   "primeira": "00:00",
   "novos": 0,
   "sites": {
    "olx": {
-    "ok": 3,
+    "ok": 4,
     "falhas": 0
    },
    "vivareal": {
-    "ok": 3,
+    "ok": 4,
     "falhas": 0
    }
   },
   "resumo_enviado": false,
-  "ultima": "02:25"
+  "ultima": "03:00"
  }
 }
