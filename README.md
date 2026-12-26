@@ -67,6 +67,16 @@ Roda de hora em hora das 6h às 22h (06:07, 07:07... 22:07, horário de Feira de
 5. Deixe o tablet no carregador e com o Wi-Fi ligado durante o repouso.
 6. No painel do Tailscale, em **Machines**, aprove o tablet como exit node (menu `...` → **Edit route settings** → **Use as exit node**).
 
+### Saída reserva (opcional)
+
+Se o tablet falhar, o workflow usa um segundo aparelho como saída: outro celular, um notebook ou um PC, sempre ligado.
+
+1. Instale o Tailscale nele, entre na mesma conta e ligue **Run as exit node** (no Linux: `sudo tailscale set --advertise-exit-node`, com o [encaminhamento de IP ativado](https://tailscale.com/kb/1103/exit-nodes)).
+2. Aprove-o como exit node no painel, como o tablet.
+3. Crie o secret `TS_EXIT_NODE_2` com o IP dele no Tailscale.
+
+Um aparelho em outra rede (outra casa, ou chip de celular) também cobre a queda da internet de casa. A troca acontece só no começo da rodada: se a saída cair no meio da busca, a próxima rodada escolhe de novo.
+
 ### Regra de acesso
 
 Em **Access controls**, troque o conteúdo pelo de [`docs/tailscale-politica.hujson`](docs/tailscale-politica.hujson). Ela deixa o GitHub usar só a internet do tablet, sem acesso ao tablet nem à rede de casa.
@@ -87,16 +97,17 @@ Em **Settings → Secrets and variables → Actions**:
 | `TS_OAUTH_CLIENT_ID` | Client ID do passo anterior |
 | `TS_AUDIENCE` | Audience do passo anterior |
 | `TS_EXIT_NODE` | IP do tablet no Tailscale (100.x.y.z, aparece no app) |
+| `TS_EXIT_NODE_2` | opcional: IP do aparelho reserva no Tailscale |
 
 ### Testar
 
-Na aba **Actions**, abra "Radar de imóveis" e clique em **Run workflow**. O passo "Conferir saída pela casa" falha se a internet não estiver saindo pelo tablet; nesse caso a busca nem roda.
+Na aba **Actions**, abra "Radar de imóveis" e clique em **Run workflow**. O passo "Escolher a saída pela casa" falha se nenhuma saída funcionar; nesse caso a busca nem roda.
 
 - **Log:** na própria execução, na aba Actions. O IP de casa nunca é impresso, porque o log é público.
 - **Anúncios já vistos e contagem do dia:** `dados/imoveis.json`, salvo no repositório por um commit automático a cada rodada. Faça `git pull` antes de mexer no projeto.
-- **Tablet desligado ou fora de casa:** a rodada falha e o GitHub manda e-mail. O aviso no grupo não sai, porque sem o tablet o workflow fica sem internet.
+- **Tablet desligado ou fora de casa, sem reserva funcionando:** a rodada falha e o GitHub manda e-mail. O aviso no grupo não sai, porque sem o tablet o workflow fica sem internet.
 
-- **Aviso "Network map response timeout" no app do tablet:** o tablet perdeu contato com o servidor do Tailscale. Cada rodada do GitHub entra como um aparelho novo, e o tablet só aceita a conexão depois de saber dele pelo servidor. Enquanto o aviso estiver lá, as rodadas falham no "Conferir saída pela casa". Desligue e ligue o Tailscale no tablet e revise os passos 3 a 5 acima.
+- **Aviso "Network map response timeout" no app do tablet:** o tablet perdeu contato com o servidor do Tailscale. Cada rodada do GitHub entra como um aparelho novo, e o tablet só aceita a conexão depois de saber dele pelo servidor. Enquanto o aviso estiver lá, as rodadas falham no "Escolher a saída pela casa". Desligue e ligue o Tailscale no tablet e revise os passos 3 a 5 acima.
 
 ### Disparo pelo cron-job.org (uma vez)
 
