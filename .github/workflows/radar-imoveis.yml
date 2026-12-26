@@ -52,7 +52,8 @@ jobs:
           hostname: radar-github
           # DNS do Tailscale desligado: com o tablet (Android) como saída, ele falhava
           # ("Could not resolve host") mesmo com o túnel de pé. O passo abaixo usa DNS público.
-          args: --exit-node=${{ secrets.TS_EXIT_NODE }} --accept-dns=false
+          # A saída (exit node) é escolhida no passo "Escolher a saída pela casa".
+          args: --accept-dns=false
 
       # Sem o DNS do Tailscale, o DNS da Azure (168.63.129.16) não responde pelo tablet.
       # 1.1.1.1 e 8.8.8.8 são consultados normalmente, pela internet de casa.
@@ -61,38 +62,38 @@ jobs:
           sudo rm -f /etc/resolv.conf
           printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' | sudo tee /etc/resolv.conf >/dev/null
 
-      # Não imprime o IP (o log é público): só confere que não é mais o do GitHub.
-      # Primeiro testa o túnel por IP (sem DNS), depois o DNS. Assim o erro diz qual dos
-      # dois falhou. O tablet em repouso pode demorar: tenta por até ~3 minutos.
-      - name: Conferir saída pela casa
+      # Tenta o tablet (TS_EXIT_NODE) e, se falhar, o aparelho reserva (TS_EXIT_NODE_2, opcional).
+      # Alterna entre os dois para a reserva entrar logo, sem desistir do tablet, que em
+      # repouso pode demorar. Não imprime o IP (o log é público): só confere que a internet
+      # não sai mais pelo GitHub. Testa o túnel por IP (sem DNS) e depois o DNS, para o
+      # log dizer qual dos dois falhou.
+      - name: Escolher a saída pela casa
+        env:
+          SAIDA_PRINCIPAL: ${{ secrets.TS_EXIT_NODE }}
+          SAIDA_RESERVA: ${{ secrets.TS_EXIT_NODE_2 }}
         run: |
-          tunel=""
-          for tentativa in $(seq 1 12); do
-            curl -sS --max-time 15 -o /dev/null https://1.1.1.1/cdn-cgi/trace && { tunel=ok; break; }
-            echo "Tentativa $tentativa: o tablet ainda não respondeu, esperando..."
+          testar() {
+            sudo tailscale set --exit-node="$1" >/dev/null 2>&1 || { echo "o Tailscale não aceitou essa saída."; return 1; }
+            curl -sS --max-time 15 -o /dev/null https://1.1.1.1/cdn-cgi/trace || { echo "sem internet por ela."; return 1; }
+            provedor=$(curl -sS --max-time 15 https://ipinfo.io/org) || { echo "túnel ok, mas o DNS não respondeu."; return 1; }
+            case "$provedor" in
+              ""|*Microsoft*|*Azure*|*GitHub*) echo "a internet ainda sai pelo GitHub."; return 1 ;;
+            esac
+          }
+          for rodada in $(seq 1 8); do
+            for nome in principal reserva; do
+              if [ "$nome" = principal ]; then saida="$SAIDA_PRINCIPAL"; else saida="$SAIDA_RESERVA"; fi
+              [ -n "$saida" ] || continue
+              echo "Rodada $rodada, saída $nome..."
+              if testar "$saida"; then
+                echo "Saindo pela internet de casa (saída $nome)."
+                exit 0
+              fi
+            done
             sleep 10
           done
-          if [ -z "$tunel" ]; then
-            echo "Sem internet pelo tablet: ele está ligado, no Wi-Fi e com o Tailscale ativo?"
-            exit 1
-          fi
-          provedor=""
-          for tentativa in $(seq 1 6); do
-            provedor=$(curl -sS --max-time 15 https://ipinfo.io/org) && break
-            provedor=""
-            echo "Tentativa $tentativa: túnel ok, mas o DNS não respondeu, esperando..."
-            sleep 5
-          done
-          if [ -z "$provedor" ]; then
-            echo "O túnel pelo tablet funciona, mas o DNS não."
-            exit 1
-          fi
-          case "$provedor" in
-            *Microsoft*|*Azure*|*GitHub*)
-              echo "A internet ainda sai pelo GitHub, não pelo tablet."
-              exit 1 ;;
-          esac
-          echo "Saindo pela internet de casa."
+          echo "Nenhuma saída funcionou: os aparelhos estão ligados, no Wi-Fi e com o Tailscale ativo?"
+          exit 1
 
       - name: Buscar e avisar
         env:
