@@ -67,7 +67,8 @@
   "vivareal:2929215740",
   "vivareal:2929216844",
   "vivareal:2929330158",
-  "vivareal:2929486318"
+  "vivareal:2929486318",
+  "vivareal:2929562516"
  ],
  "falhas": {
   "olx": 0,
@@ -79,20 +80,20 @@
  ],
  "dia": {
   "data": "2026-12-30",
-  "rodadas": 2,
+  "rodadas": 3,
   "primeira": "02:03",
-  "novos": 1,
+  "novos": 2,
   "sites": {
    "olx": {
-    "ok": 2,
+    "ok": 3,
     "falhas": 0
    },
    "vivareal": {
-    "ok": 2,
+    "ok": 3,
     "falhas": 0
    }
   },
   "resumo_enviado": false,
-  "ultima": "09:00"
+  "ultima": "13:59"
  }
 }
